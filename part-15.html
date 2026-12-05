@@ -54,7 +54,7 @@ let state={sec:null,picks:[],graded:false};
 function goIndex(){location.href='index.html';}
 function home(){
   state={sec:null,picks:[],graded:false};
-  let h='<h1>'+TITLE+'</h1><p class="sub">اختر القسم، جاوب على أسئلته، واضغط تصحيح لتظهر درجتك فوراً. يعمل بدون إنترنت.</p><div class="grid">';
+  let h='<h1>'+TITLE+'</h1><p class="sub">اختر القسم، جاوب على أسئلته، واضغط تصحيح لتظهر درجتك فوراً.</p><div class="grid">';
   for(const s of SECTIONS) h+='<button class="sec-btn" onclick="openSec('+s.n+')">'+toAr(s.n)+'</button>';
   h+='</div><p class="foot">التصحيح يتم على جهازك فقط، ولا يُرسل أي شيء.</p>';
   app.innerHTML=h; window.scrollTo(0,0);
@@ -96,7 +96,7 @@ function render(){
     h+='<button class="btn ghost" onclick="goIndex()">اختر قسماً آخر</button></div>';
     h+='<p class="hint">إجاباتك ما تنحفظ لأحد، التصحيح يتم على جهازك فقط.</p>';
   }
-  h+='<p class="foot">يعمل بدون إنترنت. التصحيح فوري ولا يُرسل أي شيء عنك.</p>';
+  h+='<p class="foot">التصحيح فوري ولا يُرسل أي شيء عنك.</p>';
   app.innerHTML=h;
 }
 function pick(i,L){ if(state.graded)return; state.picks[i]=L; 
