@@ -56,7 +56,7 @@ function showGate(msg){
    btn.disabled=true;err.textContent="";
    try{
     var s=await check(v);
-    if(s==="ok"){try{localStorage.setItem(KEY,norm(v));}catch(e){}unlock();}
+    if(s==="ok"){try{sessionStorage.setItem(KEY,norm(v));}catch(e){}unlock();}
     else{err.textContent=s==="expired"?"انتهت صلاحية هذا الرمز":"الرمز غير صحيح";}
    }catch(e){err.textContent="تعذر التحقق، تأكد من الاتصال بالإنترنت وحاول مرة أخرى";}
    btn.disabled=false;
@@ -67,14 +67,15 @@ function showGate(msg){
  if(d.body)build();else d.addEventListener("DOMContentLoaded",build);
 }
 (async function(){
- var c=null;try{c=localStorage.getItem(KEY);}catch(e){}
+ try{localStorage.removeItem(KEY);}catch(e){}
+ var c=null;try{c=sessionStorage.getItem(KEY);}catch(e){}
  if(!c){showGate();return;}
  try{
   var s=await check(c);
   if(s==="ok"){
    var f=function(){unlock();};
    if(d.body)f();else d.addEventListener("DOMContentLoaded",f);
-  }else{try{localStorage.removeItem(KEY);}catch(e){}showGate(s==="expired"?"انتهت صلاحية رمزك":"هذا الرمز لم يعد صالحاً");}
+  }else{try{sessionStorage.removeItem(KEY);}catch(e){}showGate(s==="expired"?"انتهت صلاحية رمزك":"هذا الرمز لم يعد صالحاً");}
  }catch(e){showGate("تعذر التحقق، تأكد من الاتصال بالإنترنت وحاول مرة أخرى");}
 })();
 })();
