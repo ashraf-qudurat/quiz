@@ -1,0 +1,80 @@
+(function(){
+var SALT="qudurat-quiz-v1",IT=100000,KEY="qz_code",DAYS=0;
+var d=document,root=d.documentElement;
+root.classList.add("qz-lock");
+var st=d.createElement("style");
+st.textContent="html.qz-lock body>*:not(#qz-gate){display:none!important}"+
+"html.qz-lock body{background:#f4efec}"+
+"body,body *:not(input){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}"+
+"#qz-gate{max-width:420px;margin:12vh auto 0;background:#fff;border-radius:16px;padding:28px 20px;text-align:center;direction:rtl;font-family:'Segoe UI',Tahoma,Arial,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)}"+
+"#qz-gate h1{font-size:22px;margin-bottom:8px}#qz-gate p{color:#585254;font-size:14px;margin-bottom:14px}"+
+"#qz-gate input{width:100%;font-size:22px;padding:12px;border:1px solid #eae9ea;border-radius:8px;text-align:center;direction:ltr;letter-spacing:2px;text-transform:uppercase;-webkit-user-select:text;user-select:text}"+
+"#qz-gate button{margin-top:12px;width:100%;font-size:18px;font-weight:700;padding:12px;border:0;border-radius:8px;background:#73a89a;color:#fff;cursor:pointer;font-family:inherit}"+
+"#qz-err{color:#ed313e;font-size:14px;min-height:20px;margin-top:10px}";
+d.head.appendChild(st);
+["contextmenu","copy","cut","selectstart","dragstart"].forEach(function(ev){
+ d.addEventListener(ev,function(e){var t=e.target;if(t&&t.tagName==="INPUT")return;e.preventDefault();});
+});
+function norm(c){return String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
+function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("");}
+async function hashCode(c){
+ var k=await crypto.subtle.importKey("raw",new TextEncoder().encode(c),"PBKDF2",false,["deriveBits"]);
+ var b=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(SALT),iterations:IT},k,256);
+ return hex(b);
+}
+function today(){var n=new Date();return n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2);}
+async function loadList(){
+ var base=(d.currentScript&&d.currentScript.src)||location.href;
+ var r=await fetch(new URL("codes.js",base).href+"?t="+Date.now(),{cache:"no-store"});
+ if(!r.ok)throw new Error("x");
+ var txt=await r.text(),map={};
+ txt.split("\n").forEach(function(line){
+  line=line.split("//")[0];
+  var m=line.match(/"([0-9a-f]{64})(?:\|(\d{4}-\d{2}-\d{2}))?"/);
+  if(m)map[m[1]]=m[2]||"9999-12-31";
+ });
+ return map;
+}
+async function check(code){
+ var map=await loadList();
+ var h=await hashCode(norm(code));
+ if(!(h in map))return "bad";
+ if(today()>map[h])return "expired";
+ return "ok";
+}
+function unlock(){root.classList.remove("qz-lock");var g=d.getElementById("qz-gate");if(g)g.remove();if(location.hash){setTimeout(function(){try{var t=d.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();}catch(e){}},50);}}
+function showGate(msg){
+ function build(){
+  if(d.getElementById("qz-gate"))return;
+  var g=d.createElement("div");g.id="qz-gate";
+  g.innerHTML='<h1>اختبارات القدرات</h1><p>اكتب رمز الدخول الخاص بك</p><input id="qz-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX"><button id="qz-go" type="button">دخول</button><div id="qz-err"></div>';
+  d.body.appendChild(g);
+  var inp=g.querySelector("#qz-in"),err=g.querySelector("#qz-err"),btn=g.querySelector("#qz-go");
+  if(msg)err.textContent=msg;
+  async function go(){
+   var v=inp.value;if(!norm(v))return;
+   btn.disabled=true;err.textContent="";
+   try{
+    var s=await check(v);
+    if(s==="ok"){try{localStorage.setItem(KEY,norm(v));}catch(e){}unlock();}
+    else{err.textContent=s==="expired"?"انتهت صلاحية هذا الرمز":"الرمز غير صحيح";}
+   }catch(e){err.textContent="تعذر التحقق، تأكد من الاتصال بالإنترنت وحاول مرة أخرى";}
+   btn.disabled=false;
+  }
+  btn.addEventListener("click",go);
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")go();});
+ }
+ if(d.body)build();else d.addEventListener("DOMContentLoaded",build);
+}
+(async function(){
+ var c=null;try{c=localStorage.getItem(KEY);}catch(e){}
+ if(!c){showGate();return;}
+ try{
+  var s=await check(c);
+  if(s==="ok"){
+   var f=function(){unlock();};
+   if(d.body)f();else d.addEventListener("DOMContentLoaded",f);
+  }else{try{localStorage.removeItem(KEY);}catch(e){}showGate(s==="expired"?"انتهت صلاحية رمزك":"هذا الرمز لم يعد صالحاً");}
+ }catch(e){showGate("تعذر التحقق، تأكد من الاتصال بالإنترنت وحاول مرة أخرى");}
+})();
+})();
