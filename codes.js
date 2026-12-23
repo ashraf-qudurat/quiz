@@ -57,4 +57,5 @@ window.QUIZ_CODES = [
 "7450d45c091b8d93a583665ce2ac5177e8cea5b28f8d45fd8280cb26e969278c", // permanent student code 1
 "b116efeaf5415988c2f327df147663bc88cc11cb481e0069f6f040e766e60837", // permanent student code 2
 "6f243a4de02be9b6d4d7465913e8cbafa38ba67534e08c2358dc4f9a054b7369", // permanent student code 3
+"81be3784e04c7ccca8c8de644a39664ae4f50e57249731f7d2e9f5a876fa6ea7", // owner direct-access link
 ];

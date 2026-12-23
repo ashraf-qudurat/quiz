@@ -1,5 +1,5 @@
 (function(){
-var SALT="qudurat-quiz-v1",IT=100000,KEY="qz_code",DAYS=0;
+var SALT="qudurat-quiz-v1",IT=100000,KEY="qz_code",OWNER_KEY="qz_owner",DAYS=0;
 var d=document,root=d.documentElement;
 root.classList.add("qz-lock");
 var st=d.createElement("style");
@@ -68,14 +68,27 @@ function showGate(msg){
 }
 (async function(){
  try{localStorage.removeItem(KEY);}catch(e){}
- var c=null;try{c=sessionStorage.getItem(KEY);}catch(e){}
+ var ownerParam=null;
+ try{ownerParam=new URLSearchParams(location.search).get("owner");}catch(e){}
+ if(ownerParam){
+  try{
+   var os=await check(ownerParam);
+   if(os==="ok"){
+    try{localStorage.setItem(OWNER_KEY,norm(ownerParam));sessionStorage.setItem(KEY,norm(ownerParam));}catch(e){}
+    try{var u=new URL(location.href);u.searchParams.delete("owner");history.replaceState(null,"",u.href);}catch(e){}
+    if(d.body)unlock();else d.addEventListener("DOMContentLoaded",unlock);
+   }else{showGate("رابط الدخول غير صالح");}
+  }catch(e){showGate("تعذر التحقق، تأكد من الاتصال بالإنترنت وحاول مرة أخرى");}
+  return;
+ }
+ var c=null;try{c=sessionStorage.getItem(KEY)||localStorage.getItem(OWNER_KEY);}catch(e){}
  if(!c){showGate();return;}
  try{
   var s=await check(c);
   if(s==="ok"){
    var f=function(){unlock();};
    if(d.body)f();else d.addEventListener("DOMContentLoaded",f);
-  }else{try{sessionStorage.removeItem(KEY);}catch(e){}showGate(s==="expired"?"انتهت صلاحية رمزك":"هذا الرمز لم يعد صالحاً");}
+  }else{try{sessionStorage.removeItem(KEY);localStorage.removeItem(OWNER_KEY);}catch(e){}showGate(s==="expired"?"انتهت صلاحية رمزك":"هذا الرمز لم يعد صالحاً");}
  }catch(e){showGate("تعذر التحقق، تأكد من الاتصال بالإنترنت وحاول مرة أخرى");}
 })();
 })();
