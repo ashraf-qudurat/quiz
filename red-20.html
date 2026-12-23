@@ -71,7 +71,7 @@ function render(){
   const pend=total-gradable;
   const answered=state.picks.filter(Boolean).length;
   const score=s.q.reduce((acc,q,i)=>acc+(q.a!==null&&state.picks[i]===q.a?1:0),0);
-  let h='<h1>اختبار القسم '+toAr(s.n)+'</h1><p class="sub">'+toAr(total)+' سؤالاً. جاوب على الكل ثم اضغط تصحيح.</p>';
+  let h='<h1>الأسئلة غير المقسمة - الجزء '+toAr(s.n-170)+'</h1><p class="sub">'+toAr(total)+' سؤالاً. جاوب على الكل ثم اضغط تصحيح.</p>';
   if(state.graded){
     h+='<div class="score '+(score>=gradable/2?'pass':'fail')+'"><div class="v">'+toAr(score)+' من '+toAr(gradable)+'</div><div class="n">'+(score===gradable?'ممتاز، درجة كاملة.':'راجع الأسئلة المعلّمة بالأحمر وحاول مرة ثانية.')+(pend>0?' '+toAr(pend)+' من الأسئلة إجابتها غير متاحة بعد، ولم تدخل في الدرجة.':'')+'</div></div>';
   }
