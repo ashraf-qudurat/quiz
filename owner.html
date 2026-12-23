@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>دخول المالك</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f4efec;color:#251f21;direction:rtl;padding:16px;line-height:1.6}
+.wrap{max-width:420px;margin:12vh auto 0;background:#fff;border-radius:16px;padding:28px 20px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+</style>
+</head>
+<body>
+<div class="wrap"><h1>دخول المالك</h1><p id="msg">جارٍ فتح المنصة…</p></div>
+<script>
+(function(){
+  var token=null;
+  try{token=new URLSearchParams(location.search).get("owner");}catch(e){}
+  if(!token && location.hash.length>1)token=decodeURIComponent(location.hash.slice(1));
+  token=String(token||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!token){
+    document.getElementById("msg").textContent="هذا الرابط ناقص. افتح رابط دخول المالك الكامل الذي أرسله لك المساعد.";
+    return;
+  }
+  try{
+    localStorage.setItem("qz_owner",token);
+    sessionStorage.setItem("qz_code",token);
+  }catch(e){}
+  location.replace("./");
+})();
+</script>
+</body>
+</html>
