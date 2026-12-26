@@ -98,6 +98,7 @@ function showGate(msg){
 var css=[
 "body{background:#fdf6f2!important;color:#2b1416!important}",
 ".hero{background:linear-gradient(135deg,#7f1d1d 0%,#b91c1c 48%,#dc2626 78%,#f59e0b 130%)!important}",
+".hero h1{color:#fff!important;text-align:center}",
 ".hero .by{color:#991b1b!important;border-color:#fbbf24!important}",
 ".logo svg{stroke:#b91c1c!important}",
 ".card.a{background:linear-gradient(135deg,#991b1b,#dc2626)!important}",
