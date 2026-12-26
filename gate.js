@@ -121,7 +121,9 @@ function init(){
   var chunk=btns.slice(i,i+50);
   var d=document.createElement('details');d.className='drop50';if(i===0)d.open=true;
   var s=document.createElement('summary');
-  s.textContent='الأقسام '+chunk[0].textContent.trim()+' - '+chunk[chunk.length-1].textContent.trim()+'  ('+chunk.length+' قسماً)';
+  var nums=chunk.map(function(r){return parseInt(r.textContent.trim().replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);}));});
+  var restart=nums.some(function(n,j){return j>0&&n<nums[j-1];});
+  s.textContent=restart?('الأقسام '+chunk[0].textContent.trim()+' - '+chunk[nums.indexOf(Math.max.apply(null,nums))].textContent.trim()+' + الأسئلة غير المقسمة  ('+chunk.length+' قسماً)'):('الأقسام '+chunk[0].textContent.trim()+' - '+chunk[chunk.length-1].textContent.trim()+'  ('+chunk.length+' قسماً)');
   d.appendChild(s);
   var g=document.createElement('div');g.className='grid';
   chunk.forEach(function(r){g.appendChild(r);});
