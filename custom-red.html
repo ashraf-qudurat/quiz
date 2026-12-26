@@ -68,7 +68,6 @@ function builderHTML(){
  h+='<label class="blabel">إلى القسم<input class="binput" id="bTo" type="number" min="1" max="'+MAXSEC+'" value="'+bToV+'" oninput="bToV=this.value"></label></div>';
  h+='<div class="bfull"><label class="blabel">أو اكتب أقساماً بعينها (اختياري، مثال: 5، 12، 40، 60، 90)<input class="binput" id="bList" type="text" value="'+bListV.replace(/"/g,'&quot;')+'" oninput="bListV=this.value" placeholder="اتركها فارغة لاستخدام من–إلى"></label></div>';
  h+='<div class="blabel">عدد أسئلة الاختبار: ٥٥ سؤالاً فقط</div>';
- for(const n of [11,22,33,44,55])h+='<button class="chip2'+(selCount===n?' on':'')+'" onclick="setCount('+n+')">'+toAr(n)+' سؤالاً</button>';
  h+='</div><button class="btn primary" style="width:100%" onclick="makeTest()">أنشئ اختباري المخلوط الآن</button>';
  h+='<div class="bmsg" id="bMsg"></div></div>';
  return h;
