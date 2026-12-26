@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>الأقسام الحمراء — أنشئ اختبارك</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f4efec;color:#251f21;direction:rtl;padding:16px;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;background:#fff;border-radius:16px;padding:20px 16px 28px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h1{font-size:24px;margin-bottom:4px}
+.sub{color:#585254;font-size:14px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.sec-btn{border:1px solid #eae9ea;background:#fff;border-radius:8px;min-height:52px;font-size:19px;font-weight:700;cursor:pointer;font-family:inherit;color:#251f21}
+.sec-btn:hover{border-color:#73a89a}
+.q{border-top:1px solid #eae9ea;padding-top:14px;margin-top:14px}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}
+.mark{font-size:13px;font-weight:700}
+.mark.ok{color:#4a7a6d}.mark.bad{color:#ed313e}.mark.pend{color:#8a6d1f}
+.q img{display:block;width:100%;height:auto;border:1px solid #eae9ea;border-radius:8px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.opt{border:1px solid #eae9ea;background:#fff;border-radius:8px;min-height:48px;font-size:20px;font-weight:700;cursor:pointer;font-family:inherit;color:#251f21}
+.opt.sel{background:#73a89a;border-color:#73a89a;color:#fff}
+.opt.ans{background:#73a89a;border-color:#73a89a;color:#fff}
+.opt.miss{background:#ed313e;border-color:#ed313e;color:#fff}
+.opt:disabled{cursor:default;opacity:.55}
+.opt.ans:disabled,.opt.miss:disabled{opacity:1}
+.actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:none;border-radius:8px;padding:12px 20px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.primary{background:#73a89a;color:#fff}
+.btn.primary:disabled{background:#c0bebf;cursor:default}
+.btn.ghost{background:#fff;border:1px solid #eae9ea;color:#251f21}
+.hint{color:#585254;font-size:13px;margin-top:8px}
+.score{border-radius:12px;padding:16px;text-align:center;margin:14px 0}
+.score.pass{background:#e4f0ec}.score.fail{background:#fbe9ea}
+.score .v{font-size:26px;font-weight:800}
+.score .n{color:#585254;font-size:14px}
+.foot{margin-top:22px;color:#585254;font-size:12px;text-align:center}
+
+.builder{background:#fdf3f3;border:2px solid #c0392b;border-radius:18px;padding:20px 16px;margin-bottom:18px}
+.builder h2{margin:0 0 4px;font-size:22px}
+.builder .bsub{color:#585254;font-size:14px;margin-bottom:16px}
+.brow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.blabel{font-weight:800;font-size:14px}
+.binput{box-sizing:border-box;width:100%;margin-top:6px;padding:11px;border-radius:12px;border:1px solid #e5c4c4;background:#fff;font-size:16px;text-align:center;font-family:inherit}
+.bfull{margin-bottom:12px}
+.chips2{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.chip2{padding:9px 16px;border-radius:999px;border:1px solid #e5c4c4;background:#fff;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.chip2.on{background:#c0392b;color:#fff;border-color:#c0392b}
+.bmsg{text-align:center;color:#c0392b;font-weight:700;font-size:14px;margin-top:10px;min-height:20px}
+.src{color:#585254;font-size:13px;font-weight:400}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const FILES=[["red-01.html", 1, 9], ["red-02.html", 10, 18], ["red-03.html", 19, 27], ["red-04.html", 28, 37], ["red-05.html", 38, 46], ["red-06.html", 47, 55], ["red-07.html", 56, 64], ["red-08.html", 65, 73], ["red-09.html", 74, 82], ["red-10.html", 83, 92], ["red-11.html", 93, 102], ["red-12.html", 103, 113], ["red-13.html", 114, 124], ["red-14.html", 125, 128], ["red-15.html", 129, 137], ["red-16.html", 138, 146], ["red-17.html", 147, 155], ["red-18.html", 156, 164], ["red-19.html", 165, 170]];
+const MAXSEC=170;
+const AR='٠١٢٣٤٥٦٧٨٩';const toAr=n=>String(n).replace(/\d/g,d=>AR[+d]);
+const LETTERS=['أ','ب','ج','د'];
+const app=document.getElementById('app');
+let QUESTIONS=[],picks=[],graded=false,selCount=55,cache={},bFromV='1',bToV='5',bListV='';
+function builderHTML(){
+ let h='<div class="builder"><h2>أنشئ اختبارك</h2><div class="bsub">من الأقسام التي تريدها: اختر خمسة أقسام كحد أقصى من ١ إلى '+toAr(MAXSEC)+'، وعدد الأسئلة حتى ٥٥ سؤالاً، والمنصة تخلطها لك في اختبار جديد كل مرة.</div>';
+ h+='<div class="brow"><label class="blabel">من القسم<input class="binput" id="bFrom" type="number" min="1" max="'+MAXSEC+'" value="'+bFromV+'" oninput="bFromV=this.value"></label>';
+ h+='<label class="blabel">إلى القسم<input class="binput" id="bTo" type="number" min="1" max="'+MAXSEC+'" value="'+bToV+'" oninput="bToV=this.value"></label></div>';
+ h+='<div class="bfull"><label class="blabel">أو اكتب أقساماً بعينها (اختياري، مثال: 5، 12، 40، 60، 90)<input class="binput" id="bList" type="text" value="'+bListV.replace(/"/g,'&quot;')+'" oninput="bListV=this.value" placeholder="اتركها فارغة لاستخدام من–إلى"></label></div>';
+ h+='<div class="blabel">عدد أسئلة الاختبار</div><div class="chips2">';
+ for(const n of [11,22,33,44,55])h+='<button class="chip2'+(selCount===n?' on':'')+'" onclick="setCount('+n+')">'+toAr(n)+' سؤالاً</button>';
+ h+='</div><button class="btn primary" style="width:100%" onclick="makeTest()">أنشئ اختباري المخلوط الآن</button>';
+ h+='<div class="bmsg" id="bMsg"></div></div>';
+ return h;
+}
+function setCount(n){selCount=n;render();}
+function parseSections(){
+ const list=document.getElementById('bList').value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();
+ const set=new Set();
+ if(list){
+  for(const part of list.split(/[,،\s]+/).filter(Boolean)){
+   const m=part.match(/^(\d+)[-–](\d+)$/);
+   if(m){let a=+m[1],b=+m[2];if(a>b)[a,b]=[b,a];for(let i=a;i<=b;i++)set.add(i);}
+   else if(/^\d+$/.test(part))set.add(+part);
+  }
+ }else{
+  let a=+document.getElementById('bFrom').value||1,b=+document.getElementById('bTo').value||5;
+  if(a>b)[a,b]=[b,a];for(let i=a;i<=b;i++)set.add(i);
+ }
+ return [...set].filter(n=>n>=1&&n<=MAXSEC).sort((x,y)=>x-y);
+}
+async function loadFile(name){
+ if(cache[name])return cache[name];
+ const t=await (await fetch(name)).text();
+ const i=t.indexOf('const SECTIONS=')+15;
+ const j=t.indexOf(';\n',i);
+ cache[name]=JSON.parse(t.slice(i,j));
+ return cache[name];
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+async function makeTest(){
+ const msg=document.getElementById('bMsg');
+ const secs=parseSections();
+ if(!secs.length){msg.textContent='اختر قسماً واحداً على الأقل من ١ إلى '+toAr(MAXSEC)+'.';return;}
+ if(secs.length>5){msg.textContent='اختر خمسة أقسام كحد أقصى، حتى لا يتعدى اختبارك ٥٥ سؤالاً.';return;}
+ msg.textContent='جارٍ إنشاء اختبارك المخلوط…';
+ try{
+  const need=FILES.filter(f=>secs.some(s=>s>=f[1]&&s<=f[2]));
+  const datas=await Promise.all(need.map(f=>loadFile(f[0])));
+  let pool=[];
+  for(const d of datas)for(const s of d)if(secs.includes(s.n))for(const q of s.q)if(q.a!==null)pool.push({img:q.img,a:q.a,src:s.n});
+  if(!pool.length){msg.textContent='لا توجد أسئلة في الأقسام المختارة.';return;}
+  shuffle(pool);
+  QUESTIONS=pool.slice(0,Math.min(selCount,pool.length));
+  picks=QUESTIONS.map(()=>null);graded=false;
+  render();window.scrollTo(0,0);
+ }catch(e){msg.textContent='تعذّر إنشاء الاختبار، حدّث الصفحة وحاول مرة أخرى.';}
+}
+function render(){
+ const total=QUESTIONS.length,answered=picks.filter(Boolean).length;
+ const score=QUESTIONS.reduce((a,q,i)=>a+(picks[i]===q.a?1:0),0);
+ let h='<h1>الأقسام الحمراء</h1><p class="sub">أنشئ اختبارك المخلوط من الأقسام التي تريدها.</p>'+builderHTML();
+ if(total){
+  h+='<h1>اختبارك المخلوط</h1><p class="sub">'+toAr(total)+' سؤالاً. جاوب على الكل ثم اضغط تصحيح.</p>';
+  if(graded)h+='<div class="score '+(score>=total/2?'pass':'fail')+'"><div class="v">'+toAr(score)+' من '+toAr(total)+'</div><div class="n">'+(score===total?'ممتاز، درجة كاملة.':'راجع الأسئلة المعلّمة بالأحمر وحاول مرة ثانية.')+'</div></div>';
+  QUESTIONS.forEach((q,i)=>{
+   const chosen=picks[i],wrong=graded&&chosen!==q.a;
+   h+='<div class="q"><div class="qhead"><span>السؤال '+toAr(i+1)+' <span class="src">من القسم الأصلي '+toAr(q.src)+'</span></span>';
+   if(graded)h+='<span class="mark '+(wrong?'bad':'ok')+'">'+(wrong?'خطأ، الصحيح: '+q.a:'صحيح')+'</span>';
+   h+='</div><img src="'+q.img+'" alt="السؤال '+toAr(i+1)+'" loading="lazy"><div class="opts">';
+   LETTERS.forEach(L=>{
+    let cls='opt';
+    if(graded){if(q.a===L)cls+=' ans';else if(chosen===L)cls+=' miss';}
+    else if(chosen===L)cls+=' sel';
+    h+='<button class="'+cls+'" '+(graded?'disabled':'')+' onclick="pick('+i+',\''+L+'\')">'+L+'</button>';
+   });
+   h+='</div></div>';
+  });
+  h+='<div class="actions">';
+  if(!graded){
+   h+='<button class="btn primary" '+(answered<total?'disabled':'')+' onclick="grade()">صحّح إجاباتي</button>';
+   h+='<button class="btn ghost" onclick="makeTest()">اختبار مخلوط جديد</button></div>';
+   h+='<p class="hint">'+(answered<total?'أجبت عن '+toAr(answered)+' من '+toAr(total)+'. أكمل كل الأسئلة ليشتغل زر التصحيح.':'كل الأسئلة مجابة. اضغط التصحيح لتظهر درجتك.')+'</p>';
+  }else{
+   h+='<button class="btn primary" onclick="makeTest()">أنشئ اختباراً مخلوطاً جديداً</button>';
+   h+='<button class="btn ghost" onclick="reset()">إعادة نفس الاختبار</button></div>';
+   h+='<p class="hint">إجاباتك ما تنحفظ لأحد، التصحيح يتم على جهازك فقط.</p>';
+  }
+ }
+ h+='<p class="back"><a href="red-hub.html">رجوع إلى الأقسام الحمراء</a></p>';
+ h+='<p class="foot">التصحيح فوري ولا يُرسل أي شيء عنك.</p>';
+ app.innerHTML=h;
+}
+function pick(i,L){if(graded)return;picks[i]=L;const y=window.scrollY;render();window.scrollTo(0,y);}
+function grade(){graded=true;render();window.scrollTo(0,0);}
+function reset(){picks=QUESTIONS.map(()=>null);graded=false;render();window.scrollTo(0,0);}
+render();
+</script>
+</body>
+</html>
