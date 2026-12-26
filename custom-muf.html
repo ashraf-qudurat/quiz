@@ -61,13 +61,13 @@ const MAXSEC=178;
 const AR='٠١٢٣٤٥٦٧٨٩';const toAr=n=>String(n).replace(/\d/g,d=>AR[+d]);
 const LETTERS=['أ','ب','ج','د'];
 const app=document.getElementById('app');
-let QUESTIONS=[],picks=[],graded=false,selCount=55,cache={},bFromV='1',bToV='5',bListV='';
+let QUESTIONS=[],picks=[],graded=false,selCount=55,cache={},bFromV='1',bToV='20',bListV='';
 function builderHTML(){
- let h='<div class="builder"><h2>أنشئ اختبارك</h2><div class="bsub">من الأقسام التي تريدها: اختر خمسة أقسام كحد أقصى من ١ إلى '+toAr(MAXSEC)+'، وعدد الأسئلة حتى ٥٥ سؤالاً، والمنصة تخلطها لك في اختبار جديد كل مرة.</div>';
+ let h='<div class="builder"><h2>أنشئ اختبارك</h2><div class="bsub">من الأقسام التي تريدها: اختر حتى عشرين قسماً من ١ إلى '+toAr(MAXSEC)+' كيفما تشاء، والمنصة تخلط لك منها اختباراً من ٥٥ سؤالاً فقط، محاكياً لاختبار القدرات، وبخلط جديد كل مرة.</div>';
  h+='<div class="brow"><label class="blabel">من القسم<input class="binput" id="bFrom" type="number" min="1" max="'+MAXSEC+'" value="'+bFromV+'" oninput="bFromV=this.value"></label>';
  h+='<label class="blabel">إلى القسم<input class="binput" id="bTo" type="number" min="1" max="'+MAXSEC+'" value="'+bToV+'" oninput="bToV=this.value"></label></div>';
  h+='<div class="bfull"><label class="blabel">أو اكتب أقساماً بعينها (اختياري، مثال: 5، 12، 40، 60، 90)<input class="binput" id="bList" type="text" value="'+bListV.replace(/"/g,'&quot;')+'" oninput="bListV=this.value" placeholder="اتركها فارغة لاستخدام من–إلى"></label></div>';
- h+='<div class="blabel">عدد أسئلة الاختبار</div><div class="chips2">';
+ h+='<div class="blabel">عدد أسئلة الاختبار: ٥٥ سؤالاً فقط</div>';
  for(const n of [11,22,33,44,55])h+='<button class="chip2'+(selCount===n?' on':'')+'" onclick="setCount('+n+')">'+toAr(n)+' سؤالاً</button>';
  h+='</div><button class="btn primary" style="width:100%" onclick="makeTest()">أنشئ اختباري المخلوط الآن</button>';
  h+='<div class="bmsg" id="bMsg"></div></div>';
@@ -102,7 +102,7 @@ async function makeTest(){
  const msg=document.getElementById('bMsg');
  const secs=parseSections();
  if(!secs.length){msg.textContent='اختر قسماً واحداً على الأقل من ١ إلى '+toAr(MAXSEC)+'.';return;}
- if(secs.length>5){msg.textContent='اختر خمسة أقسام كحد أقصى، حتى لا يتعدى اختبارك ٥٥ سؤالاً.';return;}
+ if(secs.length>20){msg.textContent='اختر عشرين قسماً كحد أقصى، واختبارك ٥٥ سؤالاً فقط.';return;}
  msg.textContent='جارٍ إنشاء اختبارك المخلوط…';
  try{
   const need=FILES.filter(f=>secs.some(s=>s>=f[1]&&s<=f[2]));
