@@ -97,7 +97,7 @@ function showGate(msg){
 /* ===== مربعات الأقسام الحمراء المخففة ===== */
 (function(){
 var css=[
-".sec-btn{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;text-decoration:none;background:linear-gradient(145deg,#fca5a5,#f87171)!important;color:#7f1d1d!important;border:2px solid #ef4444!important;border-radius:14px!important;font-weight:900!important;box-shadow:0 4px 10px rgba(239,68,68,.22)!important;transition:transform .15s}",
+".sec-btn{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;text-decoration:none;background:linear-gradient(145deg,rgba(252,165,165,.55),rgba(248,113,113,.65))!important;color:#7f1d1d!important;border:2px solid rgba(239,68,68,.65)!important;border-radius:14px!important;font-weight:900!important;box-shadow:0 4px 10px rgba(239,68,68,.22)!important;transition:transform .15s}",
 ".sec-btn:hover{transform:translateY(-3px);border-color:#dc2626!important}",
 ".opt.ans{background:#fef2f2!important;border:4px solid #f87171!important;color:#991b1b!important;box-shadow:0 0 0 3px #fee2e2!important;opacity:1!important}",
 ".opt.ans:after{content:' ✓'}",
