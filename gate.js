@@ -135,3 +135,30 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* تهنئة الدرجة الكاملة */
+(function(){
+function num(s){return parseInt(String(s).replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);}));}
+function check(){
+ var v=document.querySelector('.score .v');if(!v)return;
+ var m=v.textContent.match(/(\d+|[٠-٩]+)\s*من\s*(\d+|[٠-٩]+)/);
+ if(!m||num(m[1])!==num(m[2])||num(m[2])===0)return;
+ var box=v.closest('.score');
+ if(box.querySelector('.full-celebrate'))return;
+ if(!document.getElementById('celebrate-css')){
+  var st=document.createElement('style');st.id='celebrate-css';
+  st.textContent="@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}@keyframes fall{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(90px) rotate(340deg);opacity:0}}@keyframes clap{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.25) rotate(6deg)}}.full-celebrate{position:relative;overflow:hidden;margin-top:12px;padding:18px 14px;border-radius:16px;background:linear-gradient(135deg,#7c3aed,#ec4899 60%,#f59e0b);color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.22);animation:pop .6s ease}.full-celebrate .big{font-size:26px;font-weight:900}.full-celebrate .small{font-size:15px;margin-top:4px}.full-celebrate .clap{display:inline-block;font-size:30px;animation:clap .7s ease infinite}.full-celebrate i{position:absolute;top:0;width:8px;height:14px;border-radius:2px;animation:fall 2.2s ease-in infinite}";
+  document.head.appendChild(st);
+ }
+ var d=document.createElement('div');d.className='full-celebrate';
+ var colors=['#fbbf24','#fff','#f472b6','#34d399','#60a5fa'];
+ for(var i=0;i<28;i++){var p=document.createElement('i');p.style.left=(Math.random()*96)+'%';p.style.background=colors[i%colors.length];p.style.animationDelay=(Math.random()*1.4)+'s';d.appendChild(p);}
+ var big=document.createElement('div');big.className='big';
+ big.innerHTML='<span class="clap">👏</span> 🎉 تهانينا! أحسنت، حصلت على الدرجة الكاملة '+m[1]+' من '+m[2]+'، ممتاز! <span class="clap">👏</span>';
+ var small=document.createElement('div');small.className='small';
+ small.textContent='تهنئك المنصة على حصولك على الدرجة الكاملة 🏆 واصل التألق يا بطل!';
+ d.appendChild(big);d.appendChild(small);box.appendChild(d);
+}
+function init(){check();new MutationObserver(check).observe(document.body,{childList:true,subtree:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
