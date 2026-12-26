@@ -72,13 +72,13 @@ function render(){
   const pend=total-gradable;
   const answered=state.picks.filter(Boolean).length;
   const score=s.q.reduce((acc,q,i)=>acc+(q.a!==null&&state.picks[i]===q.a?1:0),0);
-  let h='<h1>اختبار القسم '+toAr(s.n)+'</h1><p class="sub">'+toAr(total)+' سؤالاً. جاوب على الكل ثم اضغط تصحيح.</p>';
+  let h='<h1>الاختبار المخلوط '+toAr(s.n)+'</h1><p class="sub">'+toAr(total)+' سؤالاً. جاوب على الكل ثم اضغط تصحيح.</p>';
   if(state.graded){
     h+='<div class="score '+(score>=gradable/2?'pass':'fail')+'"><div class="v">'+toAr(score)+' من '+toAr(gradable)+'</div><div class="n">'+(score===gradable?'ممتاز، درجة كاملة.':'راجع الأسئلة المعلّمة بالأحمر وحاول مرة ثانية.')+(pend>0?' '+toAr(pend)+' من الأسئلة إجابتها غير متاحة بعد، ولم تدخل في الدرجة.':'')+'</div></div>';
   }
   s.q.forEach((q,i)=>{
     const chosen=state.picks[i], wrong=state.graded&&q.a!==null&&chosen!==q.a;
-    h+='<div class="q"><div class="qhead"><span>السؤال '+toAr(i+1)+'</span>';
+    h+='<div class="q"><div class="qhead"><span>السؤال '+toAr(i+1)+' <span style="color:#585254;font-size:13px;font-weight:400">من القسم الأصلي '+toAr(q.src)+'</span></span>';
     if(state.graded){
       if(q.a===null) h+='<span class="mark pend">الإجابة غير متاحة بعد</span>';
       else h+='<span class="mark '+(wrong?'bad':'ok')+'">'+(wrong?'خطأ، الصحيح: '+q.a:'صحيح')+'</span>';
