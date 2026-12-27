@@ -162,3 +162,18 @@ function check(){
 function init(){check();new MutationObserver(check).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* زر العودة إلى الصفحة الرئيسية في كل الصفحات */
+(function(){
+function init(){
+ if(document.getElementById('home-btn'))return;
+ var p=location.pathname;
+ if(p.endsWith('/')||p.endsWith('/index.html'))return;
+ var a=document.createElement('a');
+ a.id='home-btn';a.href='index.html';a.textContent='🏠 الصفحة الرئيسية';
+ a.style.cssText='position:fixed;bottom:16px;left:16px;z-index:9999;background:#7f1d1d;color:#fff;text-decoration:none;font-weight:900;font-size:15px;padding:12px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.28);font-family:inherit';
+ document.body.appendChild(a);
+ document.body.style.paddingBottom='84px';
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
