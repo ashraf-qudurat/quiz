@@ -58,4 +58,5 @@ window.QUIZ_CODES = [
 "b116efeaf5415988c2f327df147663bc88cc11cb481e0069f6f040e766e60837", // permanent student code 2
 "6f243a4de02be9b6d4d7465913e8cbafa38ba67534e08c2358dc4f9a054b7369", // permanent student code 3
 "81be3784e04c7ccca8c8de644a39664ae4f50e57249731f7d2e9f5a876fa6ea7", // owner direct-access link
+"55ad2c4ee80e130d4c03fc9f7193d55f35bff9be91ae649b6f9ea3626fc91ed8|2026-12-28", // كود مؤقت 30 ساعة - ينتهي نهاية 2026-12-28
 ];
