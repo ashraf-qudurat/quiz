@@ -260,7 +260,7 @@ function insertCard(title,count){
  var btn=document.createElement('button');btn.id='qz-start-btn';btn.type='button';btn.textContent='ابدأ الحل';
  btn.addEventListener('click',startRun);
  var note=document.createElement('div');note.className='note';
- note.textContent='يبدأ العدّ عند الضغط، ولا تظهر الأسئلة قبل البدء.';
+ note.textContent='ملاحظة: اضغط ابدأ لكي تبدأ الحل، ويبدأ العدّ عند الضغط ولا تظهر الأسئلة قبل البدء.';
  card.appendChild(t);card.appendChild(c);card.appendChild(btn);card.appendChild(note);
  var sub=wrap.querySelector('.sub');
  if(sub&&sub.parentNode===wrap)wrap.insertBefore(card,sub.nextSibling);
