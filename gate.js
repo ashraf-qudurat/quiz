@@ -193,3 +193,127 @@ function check(){
 function init(){check();new MutationObserver(check).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* ===== مؤقّت القسم: ابدأ الحل + عدّ تصاعدي + مدة الحل مع النتيجة ===== */
+(function(){
+var state='idle'; /* idle | wait | run | done */
+var identity=null, startAt=0, elapsed=0, tick=null;
+function fmt(ms){
+ var s=Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
+ function p(n){return (n<10?'0':'')+n;}
+ return h>0 ? h+':'+p(m)+':'+p(ss) : p(m)+':'+p(ss);
+}
+function css(){
+ if(document.getElementById('qz-timer-css'))return;
+ var st=document.createElement('style');st.id='qz-timer-css';
+ st.textContent=
+ "html.qz-timer-wait .q,html.qz-timer-wait .actions,html.qz-timer-wait .hint,html.qz-timer-wait .builder{display:none!important}"+
+ "#qz-timer-bar{position:fixed;top:0;left:0;right:0;z-index:9998;background:#0a1630;color:#d4af37;text-align:center;font-weight:900;font-size:26px;padding:8px 0;direction:ltr;letter-spacing:2px;box-shadow:0 2px 10px rgba(0,0,0,.3);font-family:'Segoe UI',Tahoma,Arial,sans-serif}"+
+ "#qz-start-card{text-align:center;padding:28px 16px 8px;font-family:'Segoe UI',Tahoma,Arial,sans-serif}"+
+ "#qz-start-card .t{font-size:26px;font-weight:900;color:#b91c1c;margin-bottom:6px}"+
+ "#qz-start-card .c{color:#585254;font-size:16px;margin-bottom:22px}"+
+ "#qz-start-btn{background:#168c46;color:#fff;border:0;border-radius:14px;font-size:24px;font-weight:900;padding:16px 64px;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(22,140,70,.35)}"+
+ "#qz-start-card .note{color:#585254;font-size:14px;margin-top:18px;line-height:1.9}"+
+ ".qz-duration{background:#0a1630;color:#d4af37;border-radius:12px;text-align:center;font-weight:900;font-size:22px;padding:10px;margin-top:12px;direction:rtl}"+
+ ".qz-duration b{direction:ltr;display:inline-block;letter-spacing:2px}";
+ document.head.appendChild(st);
+}
+function bar(){
+ var b=document.getElementById('qz-timer-bar');
+ if(!b){b=document.createElement('div');b.id='qz-timer-bar';document.body.appendChild(b);}
+ return b;
+}
+function showBar(txt){
+ bar().textContent=txt;
+ document.body.style.paddingTop='64px';
+}
+function hideBar(){
+ var b=document.getElementById('qz-timer-bar');if(b)b.remove();
+ document.body.style.paddingTop='';
+}
+function stopTick(){if(tick){clearInterval(tick);tick=null;}}
+function startRun(){
+ state='run';startAt=Date.now();elapsed=0;
+ document.documentElement.classList.remove('qz-timer-wait');
+ var card=document.getElementById('qz-start-card');if(card)card.remove();
+ showBar('00:00');
+ stopTick();
+ tick=setInterval(function(){
+  elapsed=Date.now()-startAt;
+  var b=document.getElementById('qz-timer-bar');
+  if(b)b.textContent=fmt(elapsed);
+ },250);
+ window.scrollTo(0,0);
+}
+function toWait(title,count){
+ state='wait';stopTick();elapsed=0;
+ hideBar();
+ document.documentElement.classList.add('qz-timer-wait');
+ insertCard(title,count);
+}
+function insertCard(title,count){
+ if(document.getElementById('qz-start-card'))return;
+ var wrap=document.querySelector('.wrap')||document.body;
+ var card=document.createElement('div');card.id='qz-start-card';
+ var t=document.createElement('div');t.className='t';t.textContent=title;
+ var c=document.createElement('div');c.className='c';c.textContent=count+' سؤالاً';
+ var btn=document.createElement('button');btn.id='qz-start-btn';btn.type='button';btn.textContent='ابدأ الحل';
+ btn.addEventListener('click',startRun);
+ var note=document.createElement('div');note.className='note';
+ note.textContent='يبدأ العدّ عند الضغط، ولا تظهر الأسئلة قبل البدء.';
+ card.appendChild(t);card.appendChild(c);card.appendChild(btn);card.appendChild(note);
+ var sub=wrap.querySelector('.sub');
+ if(sub&&sub.parentNode===wrap)wrap.insertBefore(card,sub.nextSibling);
+ else wrap.insertBefore(card,wrap.firstChild);
+}
+function finish(scoreBox){
+ state='done';stopTick();
+ if(startAt)elapsed=Date.now()-startAt;
+ showBar(fmt(elapsed));
+ if(scoreBox&&!scoreBox.querySelector('.qz-duration')){
+  var d=document.createElement('div');d.className='qz-duration';
+  d.innerHTML='مدة الحل: <b>'+fmt(elapsed)+'</b>';
+  scoreBox.appendChild(d);
+ }
+}
+function clearAll(){
+ state='idle';identity=null;stopTick();elapsed=0;startAt=0;
+ document.documentElement.classList.remove('qz-timer-wait');
+ hideBar();
+ var card=document.getElementById('qz-start-card');if(card)card.remove();
+}
+function check(){
+ css();
+ var qs=document.querySelectorAll('.q');
+ if(!qs.length){if(state!=='idle')clearAll();return;}
+ var h1=document.querySelector('.wrap h1:last-of-type')||document.querySelector('h1');
+ /* في custom يوجد عنوانان؛ الأخير هو عنوان الاختبار */
+ var h1s=document.querySelectorAll('.wrap h1');
+ if(h1s.length)h1=h1s[h1s.length-1];
+ var title=h1?h1.textContent.trim():'اختبار';
+ var img=qs[0].querySelector('img');
+ var id=title+'|'+qs.length+'|'+(img?(img.getAttribute('src')||'').length+':'+(img.getAttribute('src')||'').slice(-48):'');
+ var scoreBox=document.querySelector('.score');
+ if(id!==identity){
+  identity=id;
+  if(scoreBox){state='done';return;}
+  toWait(title,qs.length);
+  return;
+ }
+ if(state==='wait'){
+  if(!document.getElementById('qz-start-card'))insertCard(title,qs.length);
+  return;
+ }
+ if(state==='run'&&scoreBox){finish(scoreBox);return;}
+ if(state==='done'){
+  if(scoreBox){
+   if(!scoreBox.querySelector('.qz-duration'))finish(scoreBox);
+  }else{
+   /* إعادة الاختبار / اختبار جديد بنفس الأسئلة: محاولة جديدة */
+   toWait(title,qs.length);
+  }
+ }
+}
+function init(){check();new MutationObserver(check).observe(document.body,{childList:true,subtree:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
